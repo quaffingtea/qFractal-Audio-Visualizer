@@ -1,5 +1,7 @@
 # Audio Fractal
 
+Disclaimer: AI-Assisted Coding
+
 Drop a song and a picture into Audio Fractal. The player folds the artwork into a moving fractal, then uses the same geometry to reshape the sound. Changes in the music steer the zoom, the route through the fractal and the way the picture comes apart.
 
 The **2D player** has 14 methods, including Helix, Mandelbrot and Fractal Flame. Try **Explore** to let the music pick new regions or **Funnel** to pull the image into a tunnel. The **3D player** maps the cover onto eight raymarched solids. Pick **Mix** to move between them.
