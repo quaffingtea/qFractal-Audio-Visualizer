@@ -1,0 +1,10 @@
+#viewPanel{gap:13px;width:min(312px,94vw)}
+#frequencyMap summary{border-radius:12px;justify-content:space-between;font-size:13px}
+#frequencyCanvas{width:100%;height:auto;max-height:238px;object-fit:contain;background:#050914;border-radius:10px;margin-top:8px}
+#frequencyHint{display:block;margin-top:7px}
+
+@media(min-width:640px) and (max-width:1150px){
+ #settings{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #settings #world{max-width:none}
+}
+@media(max-width:639px){#settings label:last-child{grid-column:span 2}}

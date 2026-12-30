@@ -1,0 +1,7 @@
+body{--ice:#a6eaff}
+#baking{margin:8px auto;width:fit-content;padding:8px 14px;border:1px solid #a6eaff4a;border-radius:20px;background:#060d19eb;color:var(--ice);font-size:13px}
+#world{max-width:205px;text-overflow:ellipsis}
+#settings label{white-space:nowrap;gap:8px 4px}
+@media(min-width:1151px){#settings label:first-of-type{flex:1.28}}
+@media(max-width:1150px){#world{max-width:none}}
+@media(max-width:410px){#settings label{font-size:12px}#settings{column-gap:9px}output{font-size:11px}}

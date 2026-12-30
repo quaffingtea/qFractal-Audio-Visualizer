@@ -1,0 +1,5 @@
+@echo off
+cd /d "%~dp0"
+if exist "%~dp0ffmpeg.exe" set "FFMPEG=%~dp0ffmpeg.exe"
+cargo run --release --offline
+if errorlevel 1 pause

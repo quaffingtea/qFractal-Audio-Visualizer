@@ -1,0 +1,23 @@
+<div class="effect" id="funnelTab">
+<button id="funnel" aria-pressed="false" aria-keyshortcuts="U" title="Pull the surface inward with the bass (U)">Funnel</button>
+<button class="disclose" id="funnelSettings" aria-label="Funnel settings" aria-controls="funnelPanel" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+<div class="panel options" id="funnelPanel" hidden>
+<div class="modes" role="group" aria-label="Funnel geometry">
+<button id="projection" aria-pressed="true">Projection</button>
+<button id="raymarch" aria-pressed="false" aria-controls="raySettings rayMapping">3D raymarch</button>
+</div>
+<label title="Scale the entire effect without changing the controls below">Intensity<output></output><input type="range" id="funnelIntensity" value="75"></label>
+<label id="raySettings" hidden>3D Preserve<output></output><input type="range" id="rayPreserve" value="65" aria-describedby="rayHint"></label>
+<div class="modes" id="rayMapping" role="group" aria-label="3D cover mapping" hidden>
+<button id="rayMirror" aria-pressed="true" title="Reflect the artwork with the walls on both axes">Mirrored</button>
+<button id="raySingle" aria-pressed="false" title="Align one cover across all four quadrants">Single image</button>
+</div>
+<label title="How far the surface bends under sustained bass">Depth<output></output><input type="range" id="funnelDepth" value="65"></label>
+<label title="Send waves inward and accelerate the camera">Suction<output></output><input type="range" id="funnelSuction" value="55"></label>
+<label title="Let fractal contours shape and twist the walls">Irregularity<output></output><input type="range" id="funnelIrregularity" value="35"></label>
+<label title="Light the ridges and shade the depths">Relief<output></output><input type="range" id="funnelRelief" value="20"></label>
+<small id="projectionHint">Bass pulls the cover inward. Raise Suction to dive faster or Irregularity to bend the walls along fractal contours.</small>
+<small id="rayHint" hidden>Raise 3D Preserve to bring cover details into focus on the walls. Lower Relief if shadows hide details.</small>
+<small id="rayStatus" role="status" hidden></small>
+</div>
+</div>

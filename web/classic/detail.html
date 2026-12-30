@@ -1,0 +1,11 @@
+<label>Spatial selection<output></output><input type="range" id="spatial" value="80"></label>
+<small>Quiet music favours broad shapes and smooth colours. Surges open up the entire cover.</small>
+<label title="Higher values narrow quiet sampling to the smoothest parts of this cover">Frequency range<output></output><input type="range" id="frequencyRange" value="85"></label>
+<label title="How much region selection also steers the shape of the folds">Recursive influence<output></output><input type="range" id="recursiveInfluence" value="55"></label>
+<details id="frequencyMap">
+<summary>Frequency map</summary>
+<canvas id="frequencyCanvas" aria-label="Cover frequency map with a moving sample grid" hidden></canvas>
+<small id="frequencyHint">Load artwork to see its spatial frequencies.</small>
+</details>
+<label>Adaptive blur<output></output><input type="range" id="detail" value="0"></label>
+<small>Optional softness in quiet passages. Leave at zero for sharp samples.</small>

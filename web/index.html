@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en" data-decoder="browser"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audio Fractal<!--EDITION--></title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f6fafb;background:#04050b;font:14px system-ui,sans-serif;color-scheme:dark;--ice:#94ffdf}
+#sky,main,.drag:after{position:fixed;inset:0;width:100%;height:100%}
+main{background:linear-gradient(#050811d9,transparent 23%,transparent 55%,#04060dbd);transition:opacity .3s;pointer-events:none}
+header,section,.row,button,label,nav{display:flex;align-items:center;gap:14px}header,section{justify-content:space-between}
+header{padding:24px 3%}button,select{cursor:pointer;border:1px solid #ffffff36;background:#0c111dd9;padding:0 16px;height:40px;border-radius:22px;font:inherit;color:inherit;gap:8px;justify-content:center;white-space:nowrap}
+button:hover,select:hover{border-color:var(--ice);color:var(--ice)}
+nav>button[aria-pressed=true],.effect>button[aria-pressed=true],.effect>button[aria-pressed=true]+button{background:var(--ice);color:#06241e;border-color:var(--ice)}
+button,select,input,footer,nav{pointer-events:auto}
+button svg,summary svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+strong{font-size:14px;font-weight:600;letter-spacing:3.2px}
+#logo{stroke:var(--ice);fill:none;width:39px;height:39px;stroke-width:1.3}
+.round{padding:0;width:40px}
+footer{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);width:min(94%,1180px)}
+.panel{padding:21px 26px;background:#0a0c16e6;border:1px solid #ffffff30;box-shadow:0 16px 70px #0008;border-radius:22px;backdrop-filter:blur(24px)}
+section+section{border-top:1px solid #ffffff20;margin-top:18px;padding-top:18px}
+#accent,#play{background:var(--ice);color:#06241e;font-weight:600;border:0;height:46px}
+#accent:hover,#play:hover{background:white}
+#play{width:46px;flex-shrink:0}#play svg{fill:currentColor}
+html[data-decoder="ffmpeg"] #intro small:before{content:"FFmpeg · ";color:var(--ice)}
+html[data-decoder="browser"] #intro small:before{content:"Web Audio · ";color:var(--ice)}
+h1{font-size:23px;margin:0 0 5px;font-weight:550;letter-spacing:-.7px}small{color:#afb6ca;font-size:13px}
+#settings{gap:12px}
+#presetPicker{width:112px;min-width:0;color:var(--ice);padding:0 12px;border-color:color-mix(in srgb,var(--ice) 42%,transparent)}
+#presetPicker option,#presetPicker optgroup{background:#0c111d;color:#f6fafb}
+#world{min-width:0;max-width:178px;text-overflow:ellipsis}
+#settings label{column-gap:4px}
+#settings .lines{flex:1.24}label{min-width:0;flex:1;display:grid;grid-template-columns:1fr auto;gap:8px;font-size:13px}
+output,time{font:12px monospace;color:var(--ice)}
+input[type=range]{min-width:0;margin:0;width:100%;grid-column:span 2;accent-color:var(--ice);cursor:pointer;height:14px}
+#track{max-width:23%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#seek{flex:1;min-width:40px}#volume{width:80px}
+#info{text-align:center;margin:10px auto;width:fit-content;background:#070a15e6;padding:10px 18px;border-radius:32px}
+#info:empty,[hidden]{display:none!important}
+.drag:after{content:"Drop music + optional artwork or a preset JSON";display:grid;place-items:center;background:#050914de;border:3px dashed var(--ice);font-size:24px;pointer-events:none}
+#chillTab,.effect{position:relative;z-index:1}
+.effect{display:flex}
+.effect>button:first-child{border-radius:22px 0 0 22px;padding-right:8px}
+.disclose{border-radius:0 22px 22px 0;border-left:none;padding:0 10px 0 5px}
+.disclose svg{width:14px}
+.disclose[aria-expanded=true] svg{transform:rotate(180deg)}
+.effect .options{left:50%;transform:translateX(-50%);width:min(290px,94vw);gap:10px}
+.effect small{line-height:1.45}
+#funnelPanel{gap:16px}
+#funnelPanel label:first-of-type{padding-bottom:15px;border-bottom:1px solid #ffffff24;color:var(--ice)}
+#funnelPanel .modes button{padding:0 6px;font-size:13px}
+summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;border:1px solid #ffffff36;background:#0c111dd9;padding:0 15px;height:40px;border-radius:22px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);margin-left:3px}
+details[open] summary:after{transform:translateY(2px) rotate(225deg)}
+summary:hover,details[open] summary{color:var(--ice);border-color:var(--ice)}
+#chillTab[data-active="true"] summary{color:var(--ice);background:#123431;border-color:var(--ice)}
+#chillTab[data-active="true"] svg{fill:currentColor}
+.options{position:absolute;right:0;top:52px;width:min(330px,94vw);max-height:calc(100dvh - 94px);overflow:auto;padding:20px;display:grid;gap:18px;background:#0a0e19f5}
+#chillPanel .row{justify-content:space-between}
+#chillPanel kbd{font:12px monospace;border:1px solid #ffffff40;border-radius:5px;padding:2px 6px}
+.modes{display:flex;padding:4px;background:#03060c;border-radius:22px}
+.modes button{flex:1;background:transparent;color:#bac2d5;border:0;height:34px}
+.modes button[aria-pressed=true]{background:var(--ice);color:#06241e;font-weight:600}
+#palette{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#palette button{padding:0 9px;border-radius:10px;font-size:13px;justify-content:start}
+#palette button[aria-pressed=true]{border-color:var(--ice);color:var(--ice);background:#94ffdf0c}
+#palette button:before{content:"";width:19px;height:19px;border-radius:50%;border:1px solid #ffffff38;background:var(--swatch)}
+#resetChill{border:0;height:auto;color:var(--ice);background:none;padding:0;font-size:13px}
+.clean main{opacity:0}.clean main *{pointer-events:none}.clean{cursor:none}
+@media(max-width:1430px){header strong{display:none}}
+@media(max-width:1100px){header,nav{gap:7px}nav>button,.effect>button:first-child,summary{padding:0 10px}}
+@media(max-width:940px){.panel{padding:16px}header,nav,section,.row{gap:8px}strong{font-size:11px;letter-spacing:1px}#logo{width:26px}header{padding-top:12px}#settings{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}#settings select{width:100%;min-width:0;padding:0 6px}#intro{flex-wrap:wrap}h1{font-size:19px}#volume,#track,#volumeIcon{display:none}button{padding:0 11px}footer{bottom:2%}}
+@media(min-width:640px) and (max-width:1150px){#settings{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 20px}#settings select{width:100%;min-width:0;padding:0 6px}}
+@media(max-height:500px){#settings{padding-top:8px;margin-top:8px;max-height:30dvh;overflow-y:auto}}
+@media(max-width:970px){#chillTab,.effect{position:static}header{position:relative;z-index:1}.options{right:3%;top:calc(100% - 12px);max-height:calc(100dvh - 144px)}nav{flex-wrap:wrap;justify-content:center}summary{padding:0 11px}}
+@media(max-width:870px){#mutate svg,#explore svg,#logo{display:none}header{justify-content:center;gap:0}.options{padding:14px}nav{gap:5px}nav>button,.effect>button:first-child,summary{padding:0 8px;font-size:13px}}
+@media(max-width:570px){summary svg{display:none}#full{width:32px;height:32px}nav>button,.effect>button:first-child,summary{padding:0 6px;font-size:12px}.disclose{padding:0 5px 0 1px}#palette button{padding:0 5px;gap:5px;font-size:12px}}
+@media(max-width:485px){#mutate{font-size:0;gap:0}#mutate svg{display:block}nav{gap:3px}nav>button,.effect>button:first-child,summary{padding:0 4px}}
+@media(max-width:410px){#open{font-size:0}#open:before{content:"＋";font-size:15px}#open{gap:0}#noWobble{max-width:55px;white-space:normal;line-height:1.05}}
+@media(max-width:365px){#full{width:26px;height:30px}nav{gap:2px}nav>button,.effect>button:first-child,summary{padding:0 3px;font-size:11px}}
+#viewSettings{border-radius:22px;padding-right:12px}
+#viewSettings[aria-expanded=true]{border-color:var(--ice);color:var(--ice)}
+#viewPanel{gap:16px}
+#viewPanel .row{justify-content:space-between;gap:6px}
+#viewPanel button{padding:0 12px;height:34px}
+#viewPanel small{line-height:1.45}
+.picking #sky{cursor:crosshair}.picking footer{pointer-events:none}
+.picking header,.picking footer>.panel{visibility:hidden}
+@media(min-width:971px) and (max-width:1230px){nav{gap:5px}#logo,#mutate svg,#explore svg,summary svg{display:none}header{justify-content:center;gap:0}nav>button,.effect>button:first-child,summary{font-size:13px;padding:0 8px}}
+@media(max-width:970px){.effect .options{left:50%;right:auto}#viewSettings{padding:0 7px}}
+#presetDialog{width:min(440px,94vw);max-height:92dvh;background:#0a0e19fc;color:inherit;overflow:auto}
+#presetDialog::backdrop{background:#01030999}
+#presetDialog .row{justify-content:space-between;gap:6px}
+#presetDialog small{display:block;line-height:1.45;margin:8px 0}
+#presetDialog label{display:block;margin:20px 0 8px}
+#presetDialog button{font-size:13px;height:34px;padding:0 12px}
+#presetName{display:block;width:100%;margin-top:7px;background:#03060c;border:1px solid #ffffff36;color:inherit;padding:10px 12px;font:inherit;border-radius:10px}
+#storePreset{width:100%;background:var(--ice);color:#06241e;font-weight:600}
+#presetDialog button:disabled{opacity:.5}
+#presetList{margin:12px 0 18px;display:grid;gap:7px}
+#presetList .row{border-top:1px solid #ffffff20;padding-top:7px}
+#presetList .applyPreset{min-width:0;white-space:normal;overflow-wrap:anywhere;flex:1;justify-content:start;text-align:left;color:var(--ice);border:none;background:none;height:auto;padding:8px 0}
+#presetList .removePreset{color:#ffb5ad}
+#presetStatus{font-size:13px;color:var(--ice);margin:10px 0}
+#videoDialog{width:min(390px,94vw);color:inherit;background:#0a0e19f7}
+#videoDialog::backdrop{background:#01030999}
+#videoDialog small{display:block;line-height:1.55}
+#movieOptions{border:0;padding:16px 0;margin:0;display:grid;gap:12px;min-width:0}
+#movieOptions select{width:178px;padding:0 12px}
+#movieMessage{color:var(--ice);min-height:44px}
+#movieProgress{width:100%;accent-color:var(--ice)}
+#videoDialog .row{justify-content:end;margin-top:16px}
+#movieStart{background:var(--ice);color:#06241e;font-weight:600}
+#movieStart:disabled,#movieOptions:disabled{opacity:.55}
+@media(max-width:540px){#player{gap:5px}#video,#save{padding:0 8px;font-size:12px}#player #play{width:34px;height:34px}}
+@media(max-width:380px){#duration{display:none}#movieOptions select{width:150px}}
+/*STYLE*/</style>
+<canvas id="sky"></canvas>
+<main>
+<header>
+<div class="row"><svg viewBox="-21 -21 42 42" id="logo"><ellipse id="petal" rx="8" ry="19"/><use href="#petal" transform="rotate(45)"/><use href="#petal" transform="rotate(90)"/><use href="#petal" transform="rotate(135)"/></svg><strong>AUDIO FRACTAL<!--EDITION--></strong></div>
+<nav>
+<button id="open" aria-label="Open files" hidden>＋ Files</button>
+<button id="mutate" title="New seed"><svg viewBox="0 0 24 24"><path d="M3 6h3c6 0 6 12 12 12h3m-3-3 3 3-3 3M3 18h3c2 0 3-2 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3"/></svg>Mutate</button>
+<!--EXPLORE--><div class="effect" id="glowTab">
+<button id="glow" aria-pressed="false" aria-keyshortcuts="G" title="Glow on musical hits (G)">Glow</button>
+<button class="disclose" id="glowSettings" aria-label="Glow settings" aria-controls="glowPanel" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+<div class="panel options" id="glowPanel" hidden>
+<label>Glow strength<output></output><input type="range" id="glowStrength" value="65" aria-describedby="glowHint"></label>
+<small id="glowHint">Brighter colours bloom with each hit. Stronger kicks give a bigger glow.</small>
+</div>
+</div>
+<div class="effect" id="bassTab">
+<button id="bass" aria-pressed="false" aria-keyshortcuts="B" title="Bass-driven field of view (B)">Bass lens</button>
+<button class="disclose" id="bassSettings" aria-label="Bass lens settings" aria-controls="bassPanel" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+<div class="panel options" id="bassPanel" hidden>
+<label>FOV strength<output></output><input type="range" id="bassStrength" value="60" aria-describedby="bassHint"></label>
+<small id="bassHint">Bass pushes the centre into the distance and stretches the edges. At 100%, the strongest hits approach a 150° field of view.</small>
+</div>
+</div>
+<!--FUNNEL--><div class="effect" id="viewTab">
+<button id="viewSettings" aria-controls="viewPanel" aria-expanded="false" title="Cover detail, funnel shape and focus">View</button>
+<div class="panel options" id="viewPanel" hidden>
+<button id="presets" aria-keyshortcuts="P" title="Save and recall settings (P)">Presets · P</button>
+<!--DETAIL--><label>Flatten funnel<output></output><input type="range" id="flatten" value="0"></label>
+<small>With Funnel on, open the centre and make the walls shallower without slowing the flight.</small>
+<label>Zoom<output id="zoomReadout">1.00×</output><input type="range" id="zoom" min="50" max="600" value="100"></label>
+<div class="row"><button id="pick">Pick focus</button><output id="pointName">Centre</output><button id="centre" title="Reset zoom and focus">Reset</button></div>
+<small>Pick a point on the scene, then zoom. Mirrored scenes repeat the focus in all four quarters.</small>
+</div></div>
+<button id="noWobble" aria-pressed="false" aria-keyshortcuts="W" title="Remove jitter and ripples while keeping the zoom speed (W)">No wobble</button>
+<details id="chillTab">
+<summary title="Chill settings · C toggles Chill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9.4 9.4 0 0 1 10 3a9.3 9.3 0 1 0 11 11Z"/></svg>Chill</summary>
+<div class="panel options" id="chillPanel">
+<div class="modes" role="group" aria-label="Visual motion">
+<button id="fullMotion" aria-pressed="true">Full motion</button>
+<button id="chill" aria-pressed="false">Chill</button>
+</div>
+<div id="palette" role="group" aria-label="Chill palette">
+<button data-tone="0" aria-pressed="false" style="--swatch:conic-gradient(#ffbd77,#ed8ca2,#9b8cff,#94ffdf,#ffbd77)">Original</button>
+<button data-tone="1" aria-pressed="true" style="--swatch:linear-gradient(135deg,#24214c,#36848f,#ceffed)">Moonlight</button>
+<button data-tone="2" aria-pressed="false" style="--swatch:linear-gradient(135deg,#151515,#fff)">Greyscale</button>
+<button data-tone="3" aria-pressed="false" style="--swatch:linear-gradient(135deg,#000 50%,#fff 50%)">Black &amp; white</button>
+</div>
+<label title="Smooth out short vibrations while following longer changes in the music">Smoothing<output></output><input type="range" id="smoothing" value="90"></label>
+<label title="Adjust the speed of the zoom, drift and rotation">Travel speed<output></output><input type="range" id="travel" min="0" value="22"></label>
+<label>Brightness<output></output><input type="range" id="brightness" min="10" value="82"></label>
+<div class="row"><small>Visuals only · <kbd>C</kbd> toggles Chill</small><button id="resetChill">Reset</button></div>
+</div>
+</details>
+<button id="full" class="round" title="Fullscreen (F) · Click scene to hide controls (H)" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
+</nav>
+</header>
+<footer>
+<!--STATUS--><div id="info" role="status"></div>
+<div class="panel">
+<section id="intro"><div><h1>Drop your music here</h1><small>Include an image to replace the cover, or use the embedded artwork.</small></div>
+<button id="accent"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M3 15v5h18v-5"/></svg>Choose files</button></section>
+<section id="player" hidden>
+<button id="play" class="round" aria-label="Play or pause"></button><b id="track"></b>
+<time id="elapsed"></time><input type="range" id="seek" min="0" step=".01" aria-label="Seek"><time id="duration"></time>
+<span id="volumeIcon">Vol</span><input id="volume" type="range" value="72" aria-label="Volume">
+<button id="save" title="Export processed WAV">↓ WAV</button>
+<button id="video" title="Export AV1 video to MKV">↓ Video</button></section>
+<section id="settings">
+<select id="presetPicker" aria-label="Presets" title="Apply a preset or manage settings (P)" autocomplete="off">
+<option value="" selected disabled>Presets</option>
+<optgroup label="Saved" id="savedOptions" hidden></optgroup>
+<optgroup label="Included" id="includedOptions" hidden></optgroup>
+<optgroup label="Settings">
+<option value="manage">Save &amp; manage…</option>
+<option value="import">Import JSON…</option>
+<option value="export">Export JSON</option>
+</optgroup>
+</select>
+<!--SETTINGS--><label>Recursion<output></output><input type="range" id="layers" min="1" max="6" value="5"></label>
+<label>Chaos<output></output><input type="range" id="chaos" value="45"></label>
+<label>Audio mix<output></output><input type="range" id="mix" value="54"></label>
+</section>
+</div>
+</footer></main>
+<input type="file" id="presetFile" accept=".json,application/json" hidden>
+<input type="file" id="files" multiple hidden>
+<dialog id="presetDialog" class="panel" aria-labelledby="presetTitle">
+<div class="row"><h1 id="presetTitle">Presets</h1><button id="closePresets" aria-label="Close presets">Close</button></div>
+<small id="presetLocation"></small>
+<label>Save current settings<input type="text" id="presetName" maxlength="64" placeholder="Name your preset" autocomplete="off"></label>
+<button id="storePreset">Save preset</button>
+<p id="presetStatus" role="status"></p>
+<div id="presetList"></div>
+<div class="row"><button id="savePreset">Export JSON</button><button id="loadPreset">Import JSON</button></div>
+<small>Import a file or paste settings with Ctrl+V to apply them. Save a preset to keep it in this library.</small>
+</dialog>
+<dialog id="videoDialog" class="panel" aria-labelledby="movieTitle">
+<h1 id="movieTitle">Export video</h1>
+<small>Matroska · SVT-AV1 · 10-bit · CRF 26</small>
+<fieldset id="movieOptions">
+<label>Frame size<select id="movieSize">
+<option value="1280x720">1280 × 720</option>
+<option value="1920x1080" selected>1920 × 1080</option>
+<option value="2560x1440">2560 × 1440</option>
+<option value="3840x2160">3840 × 2160</option>
+<option value="1080x1080">1080 × 1080</option>
+<option value="1080x1920">1080 × 1920</option>
+</select></label>
+<label>Frame rate<select id="movieRate"><option value="24">24 fps</option><option value="30" selected>30 fps</option><option value="60">60 fps</option></select></label>
+<label>Encoding<select id="moviePreset"><option value="6">Balanced · 6</option><option value="8">Fast · 8</option></select></label>
+<label>Sound<select id="movieAudio"><option value="0">Original · Copy</option><option value="1">Processed · FLAC</option></select></label>
+<small>Original keeps the source audio. Choose Processed to include the player’s fractal effects.</small>
+</fieldset>
+<progress id="movieProgress" hidden max="1"></progress>
+<small id="movieMessage" role="status"></small>
+<div class="row"><button id="movieCancel">Cancel</button><button id="movieStart">Export MKV</button></div>
+</dialog>
+<form id="movieDownload" action="/video/download" method="post" hidden><input type="hidden" name="id" id="movieId"></form>
+<script>
+'use strict';
+/*PLAYER*/
+/*SHARED*/
+/*VIEW*/
+/*APP*/
+/*VIDEO*/
+/*PRESETS*/
+</script></html>
